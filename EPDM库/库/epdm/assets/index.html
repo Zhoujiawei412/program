@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EPDM 牌号检索器</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">EP</div>
+    <div class="brand-text">
+      <h1>EPDM 牌号检索与选型</h1>
+      <p>电缆附件用乙丙橡胶绝缘基料 · 结构参数检索 · 可解释排序</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="stats" id="stats"></div>
+    <span class="badge" id="modeBadge">加载中</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+
+    <section class="block">
+      <h2>场景预设</h2>
+      <div class="chips" id="presets"></div>
+      <p class="hint">预设只改"目标结构"，不锁死过滤条件；选完可以再手动微调。</p>
+    </section>
+
+    <section class="block">
+      <h2>目标结构 <span class="h2-note">越接近分越高</span></h2>
+
+      <div class="field">
+        <label>乙烯含量 <b id="labEthylene">不限</b></label>
+        <input type="range" id="fEthylene" min="0" max="100" step="1" value="66">
+        <div class="field-row">
+          <label class="mini"><input type="checkbox" id="useEthylene"> 参与打分</label>
+          <span class="mini tol">容差 ±<input type="number" id="tolEthylene" value="6" min="1" max="20"> wt%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>第三单体含量 <b id="labDiene">不限</b></label>
+        <input type="range" id="fDiene" min="0" max="11" step="0.1" value="4.5">
+        <div class="field-row">
+          <label class="mini"><input type="checkbox" id="useDiene"> 参与打分</label>
+          <span class="mini tol">容差 ±<input type="number" id="tolDiene" value="2" step="0.5" min="0.2" max="6"> wt%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>门尼 ML(1+4) · 125℃ <b id="labMooney">不限</b></label>
+        <input type="range" id="fMooney" min="15" max="95" step="1" value="55">
+        <div class="field-row">
+          <label class="mini"><input type="checkbox" id="useMooney"> 参与打分</label>
+          <span class="mini tol">容差 ±<input type="number" id="tolMooney" value="15" min="2" max="40"> MU</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>第三单体类型</label>
+        <select id="fDieneType">
+          <option value="">不限</option>
+          <option value="ENB">ENB（通用）</option>
+          <option value="DCPD">DCPD</option>
+          <option value="VNB">VNB</option>
+          <option value="NONE">EPM（无第三单体）</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>充油状态</label>
+        <select id="fOil">
+          <option value="">不限</option>
+          <option value="nofree">排除充油（含未披露）</option>
+          <option value="free">仅明确非充油</option>
+          <option value="oiled">仅充油</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>硬性过滤</h2>
+      <div class="grid2">
+        <label class="mini">乙烯 ≥<input type="number" id="fEthMin" placeholder="—"></label>
+        <label class="mini">乙烯 ≤<input type="number" id="fEthMax" placeholder="—"></label>
+        <label class="mini">二烯 ≥<input type="number" id="fDieneMin" placeholder="—" step="0.1"></label>
+        <label class="mini">二烯 ≤<input type="number" id="fDieneMax" placeholder="—" step="0.1"></label>
+        <label class="mini">门尼 125℃ ≥<input type="number" id="fMooneyMin" placeholder="—"></label>
+        <label class="mini">门尼 125℃ ≤<input type="number" id="fMooneyMax" placeholder="—"></label>
+      </div>
+      <label class="mini check"><input type="checkbox" id="fExcludeEpm" checked> 排除 EPM（二元胶）</label>
+
+      <div class="field">
+        <label>厂家 / 品牌</label>
+        <div class="brandlist" id="brandList"></div>
+      </div>
+
+
+    </section>
+
+    <section class="block">
+      <details>
+        <summary>高级：权重</summary>
+        <div class="weights" id="weights"></div>
+        <p class="hint">权重只影响排序，不影响是否入选。数值越大，该维度偏离目标的惩罚越重。</p>
+      </details>
+    </section>
+
+    <div class="sidebar-foot">
+      <button class="btn ghost" id="btnReset">重置全部条件</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="lookup">
+      <label for="fKeyword">查找牌号</label>
+      <input type="text" id="fKeyword" placeholder="输入牌号、厂家或用途，例如 3720P">
+      <button class="btn ghost" id="btnCatalogue" type="button">在全库中查找</button>
+      <details><summary>怎样读这些指标</summary>
+        <p><b>原胶初筛</b>　按组成、第三单体和同条件门尼筛选。充油量单位为 phr，每百份橡胶所含油的质量份。</p>
+        <p><b>结构核对</b>　打开牌号详情，在来源中核对分子量分布、支化描述及已披露的 DSC 结晶度和结晶温度。</p>
+        <p><b>附件验证</b>　候选须在相同配方与试验条件下比较电导、击穿、压缩松弛和热老化，再结合终端场强与界面压力判断。</p>
+      </details>
+    </section>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <strong id="count">—</strong>
+        <span class="muted">条已显示</span>
+        <span class="sep"></span>
+        <span class="muted" id="sortNote">按与目标接近度排序</span>
+      </div>
+      <div class="toolbar-right">
+        <label class="mini">显示<input type="number" id="fTop" value="20" min="5" max="100" step="5">条</label>
+      </div>
+    </div>
+
+    <div id="results" class="results"></div>
+
+    <footer class="pagefoot">
+      <p>数据来自原厂公开目录、经销商页面与本地已核对牌号表，逐字段可溯源。
+        <strong>评分为"结构接近度 + 数据完整度"，不代表材料优劣</strong>；库内不含电导率、击穿等实测性能。</p>
+    </footer>
+  </main>
+</div>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-mask" data-close="1"></div>
+  <section class="drawer-panel" role="dialog" aria-label="牌号详情">
+    <button class="drawer-close" data-close="1" aria-label="关闭">×</button>
+    <div id="drawerBody"></div>
+  </section>
+</div>
+
+<script src="/assets/app.js"></script>
+</body>
+</html>

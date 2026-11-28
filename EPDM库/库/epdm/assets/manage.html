@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EPDM 资源库管理</title><link rel="stylesheet" href="/assets/manage.css"></head>
+<body><header><div class="brand"><b>EP</b><strong>EPDM 材料库</strong><span>资源管理</span></div><a href="/" target="_blank" rel="noopener">打开牌号检索器 ↗</a></header>
+<div class="shell"><aside><nav aria-label="管理导航">
+<button data-page="collect" aria-current="page">网站采集</button><button data-page="entry">手工录入</button><button data-page="metrics">指标释义</button><button data-page="guide">使用与代码说明</button>
+</nav><div class="downloads"><strong>离线导出</strong>
+<button type="button" class="secondary" data-export="excel">导出检索表 .xlsx</button>
+<button type="button" class="secondary" data-export="html">导出检索器 .html</button>
+<small id="exportStatus" role="status" aria-live="polite">每个文件均可单独保存。</small></div></aside>
+<main><div class="status" role="status" id="status">正在读取本地数据库…</div>
+<section id="collect" class="page"><h1>网站采集</h1><p class="intro">从已登记的原厂目录和产品页更新材料参数。</p>
+<div class="counts"><div><span>牌号记录</span><strong id="nGrades">—</strong></div><div><span>登记来源</span><strong id="nSources">—</strong></div><div><span>含冲突的记录</span><strong id="nConflicts">—</strong></div></div>
+<form id="crawlForm" class="panel"><h2>采集设置</h2><label>资料来源<select name="source" id="sources" required></select></label>
+<fieldset><legend>采集方式</legend><div class="options"><label><input type="radio" name="mode" value="live" checked> 联网获取最新版</label><label><input type="radio" name="mode" value="offline"> 重放本地缓存</label></div></fieldset>
+<div class="actions"><button class="primary" data-write>开始采集</button><small>采集结果写入资源库。</small></div></form>
+<details class="panel"><summary>登记新的采集网站</summary><p>支持有表头的 HTML 牌号表和带参数标签的单产品页。新 PDF 版式可先用手工录入。</p><form id="sourceForm" class="grid"><label>资料名称<input name="name" required></label><label>材料厂家<input name="supplier" required></label><label>资料网址<input type="url" name="url" required></label><label>网页类型<select name="mode"><option value="html_table">HTML 牌号表</option><option value="single_product">单产品参数页</option></select></label><div><button data-write class="secondary">加入来源列表</button></div></form></details>
+<div class="panel"><div class="section-head"><h2>最近采集记录</h2><label><input type="checkbox" id="fails"> 只看未取得数据</label></div><div class="tablebox"><table><thead><tr><th>来源 / 时间</th><th>结果</th><th>入库行数</th><th>记录说明</th></tr></thead><tbody id="logs"></tbody></table></div></div></section>
+<section id="entry" class="page" hidden><h1>手工录入</h1><p class="intro">按 TDS 或论文原文填写。相同厂家和牌号可以追加来源，空白指标按未披露处理。</p>
+<form class="panel" id="entryForm"><h2>牌号与出处</h2><div class="grid">
+<label>厂家 *<input name="supplier" list="suppliers" required><datalist id="suppliers"></datalist></label><label>完整牌号 *<input name="grade" required></label>
+<label>类别<select name="material_class"><option>EPDM</option><option>EPDM(充油)</option><option>EPDM(液体)</option><option>EPM</option></select></label><label>品牌<input name="brand"></label>
+<label>来源名称与版本 *<input name="source" required placeholder="如厂家 TDS、修订日期"></label><label>资料位置 *<input name="location" required placeholder="如第 2 页，表 1"></label>
+<label class="full">来源网址 *<input type="url" name="url" required placeholder="https://"></label></div>
+<h2>原胶参数</h2><div class="grid" id="materials"></div>
+<details><summary>追加原胶热分析</summary><div class="grid"><label>结晶度（质量%）<input name="crystallinity" placeholder="可填写原文中的 &lt;1"></label><label>结晶温度 Tc（°C）<input name="tc" type="number" step="any"></label><label class="full">测量条件<input name="thermal_method" placeholder="如 DSC，降温速率 10 °C/min"></label></div></details>
+<details><summary>追加配方试片实测</summary><p>按原文填写配方、硫化和测试条件。每次可追加一项实测。</p><div class="grid"><label>指标与单位<input name="sample_name" placeholder="如拉伸强度（MPa）"></label><label>实测值<input name="sample_value" type="number" step="any"></label><label class="full">配方与试验条件<textarea name="sample_condition"></textarea></label></div></details>
+<div class="actions"><button class="primary" data-write>保存到资源库</button><button type="reset" class="secondary">清空表单</button></div></form></section>
+<section id="metrics" class="page" hidden><h1>指标释义</h1><p class="intro">按商品生胶、分子结构和试验层次查阅指标含义与可比条件。</p><label class="filter">查找指标<input id="metricQuery" type="search" placeholder="例如 门尼、结晶度、击穿"></label><div id="dictionary"></div></section>
+<section id="guide" class="page" hidden><h1>使用与代码说明</h1><div class="panel"><h2>如何选择候选牌号</h2>
+<ol><li><strong>查已有牌号</strong><p>打开右上角检索器，输入牌号后点「在全库中查找」，可清除场景预设的过滤条件。</p></li>
+<li><strong>按加工条件初筛</strong><p>指定乙烯、二烯、门尼或充油范围。门尼同时核对 ML 程序与温度，区分油含量的 wt% 与 phr。</p></li>
+<li><strong>回到原文核对</strong><p>点开候选卡片，检查缺项、冲突与测试条件。结构接近度用于排列候选，附件定型还需同配方的电导、击穿和界面试验。</p></li></ol></div>
+<div class="panel"><h2>资源库如何更新</h2><p>采集与手工录入写入 SQLite。已有值与新来源冲突时保留原值，并记录来源观测。刷新在线检索器可读取更新。</p><p>从「离线导出」选择需要的文件，每次导出使用当时已入库的数据。Excel 主表与单文件 HTML 检索器均支持离线使用。支持另存为的浏览器可以直接选择目录和文件名，其他浏览器按下载设置保存。</p><p>采集记录中的行数包括已有牌号。robots 无法确认、图片 PDF、版式未适配都可能产生零行。MatWeb 等平台的历史 403 记录不足以判断登录是否可解决。已取得授权的资料可用「手工录入」登记。</p></div>
+<div class="panel"><h2>后端文件分工</h2><dl id="modules"></dl></div></section>
+</main></div><script src="/assets/manage.js"></script></body></html>

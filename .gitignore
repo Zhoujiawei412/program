@@ -1,0 +1,13 @@
+.venv/
+.idea/
+__pycache__/
+*.py[cod]
+~$*
+*.db-shm
+*.db-wal
+.env
+.env.*
+*.lnk
+EPDM库/库/data/raw/
+/EPDM文献/
+/*选题审核表*.doc*
